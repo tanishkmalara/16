@@ -1,0 +1,97 @@
+const express = require("express");
+
+const app = express();
+const PORT = 3000;
+
+// Middleware
+app.use(express.json());
+
+// Temporary data
+let tasks = [
+    { id: 1, title: "Learn JavaScript", completed: false },
+    { id: 2, title: "Learn Express", completed: true }
+];
+
+// Home
+app.get("/", (req, res) => {
+    res.send("Task API is running!");
+});
+
+// GET all tasks
+app.get("/api/tasks", (req, res) => {
+    res.json(tasks);
+});
+
+// GET one task
+app.get("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+    const task = tasks.find(task => task.id === id);
+
+    if (!task) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    res.json(task);
+});
+
+// POST new task
+app.post("/api/tasks", (req, res) => {
+    const newTask = {
+        id: tasks.length + 1,
+        title: req.body.title,
+        completed: false
+    };
+
+    tasks.push(newTask);
+
+    res.status(201).json({
+        message: "Task created",
+        task: newTask
+    });
+});
+
+// PUT update task
+app.put("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+    const task = tasks.find(task => task.id === id);
+
+    if (!task) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    task.title = req.body.title;
+    task.completed = req.body.completed;
+
+    res.json({
+        message: "Task updated",
+        task: task
+    });
+});
+
+// DELETE task
+app.delete("/api/tasks/:id", (req, res) => {
+    const id = Number(req.params.id);
+
+    const exists = tasks.some(task => task.id === id);
+
+    if (!exists) {
+        return res.status(404).json({
+            message: "Task not found"
+        });
+    }
+
+    tasks = tasks.filter(task => task.id !== id);
+
+    res.json({
+        message: "Task deleted"
+    });
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+});
